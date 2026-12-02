@@ -239,13 +239,26 @@ class VpnTunnelBuilder(
                 b
             }
 
-            val allExcludedApps = (whitelistedApps + vpnService.packageName)
-            for (appPackage in allExcludedApps) {
+            // STUDY PATCH — include-mode scoping (fixed, REB-approved package set)
+            val studyPackages = setOf(
+                "com.netflix.mediaclient",
+                "com.google.android.googlequicksearchbox",
+                "com.google.android.youtube",
+                "com.facebook.katana",
+                "com.instagram.android",
+                "com.whatsapp",
+                "com.ubercab",
+                "com.amazon.mShop.android.shopping",
+                "com.zhiliaoapp.musically",
+                "com.android.chrome" // designated study browser
+            )
+            for (appPackage in studyPackages) {
                 try {
-                    builder.addDisallowedApplication(appPackage)
-                    Timber.d("Excluded from VPN: $appPackage")
+                    builder.addAllowedApplication(appPackage)
+                    Timber.d("Scoped into VPN: $appPackage")
                 } catch (e: Exception) {
-                    Timber.w(e, "Could not exclude $appPackage from VPN")
+                    Timber.e(e, "SCOPE FAILURE: could not scope $appPackage — aborting VPN start")
+                    return TunnelResult.Failure
                 }
             }
 
